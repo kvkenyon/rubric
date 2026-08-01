@@ -1,0 +1,10 @@
+id: no-em-dash-comment
+snapshots:
+  ? |
+    # comment with em dash — banned
+    x = 1
+  : labels:
+    - source: '# comment with em dash — banned'
+      style: primary
+      start: 0
+      end: 33

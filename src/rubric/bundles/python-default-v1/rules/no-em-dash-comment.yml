@@ -1,0 +1,8 @@
+id: no-em-dash-comment
+language: Python
+severity: warning
+message: "Never use the em dash character (U+2014) in comments; use a plain dash"
+rule:
+  all:
+    - kind: comment
+    - regex: "—"

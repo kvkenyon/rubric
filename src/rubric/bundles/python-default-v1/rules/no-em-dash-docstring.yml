@@ -1,0 +1,18 @@
+id: no-em-dash-docstring
+language: Python
+severity: warning
+message: "Never use the em dash character (U+2014) in docstrings; use a plain dash"
+rule:
+  all:
+    - pattern: $NODE
+    - kind: string
+    - regex: "—"
+    - inside:
+        kind: expression_statement
+transform:
+  CLEANED:
+    replace:
+      source: $NODE
+      replace: "—"
+      by: "-"
+fix: $CLEANED

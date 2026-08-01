@@ -1,0 +1,40 @@
+tests/fixtures/violating/project.py:1:1: warning [use-pathlib-not-os-path] Use pathlib instead of os.path
+  House rule: Prefer pathlib to os.path.
+  Remediation: Import pathlib.Path and use Path operations instead of os.path imports or calls.
+  Engine limitation: ast-grep 0.45.x has no alias/name resolution: aliased calls such as 'import os.path as ospath; ospath.basename(...)' and imported names such as 'from os.path import join; join(...)' are not resolved at call sites (their imports are still reported).
+
+tests/fixtures/violating/project.py:6:5: warning [no-em-dash-docstring] Never use the em dash character (U+2014) in docstrings; use a plain dash
+  House rule: Never use the em dash character (U+2014) in prose or comments.
+  Remediation: Replace the em dash with a plain hyphen or rewrite the docstring.
+  Engine limitation: Only string expression statements are treated as docstrings; other prose is outside this rule.
+
+tests/fixtures/violating/project.py:7:5: warning [no-em-dash-comment] Never use the em dash character (U+2014) in comments; use a plain dash
+  House rule: Never use the em dash character (U+2014) in prose or comments.
+  Remediation: Replace the em dash with a plain hyphen or rewrite the sentence.
+  Engine limitation: This syntax rule scans Python comments only; prose in other file types is outside this bundle.
+
+tests/fixtures/violating/project.py:8:5: warning [no-print-in-library] Use logging instead of print() in library code
+  House rule: Do not use print() in library code.
+  Remediation: Use a module logger; keep direct terminal output inside an __main__ entry-point guard.
+  Engine limitation: The __main__ exception is syntactic and does not infer library/application module boundaries.
+
+tests/fixtures/violating/project.py:8:11: warning [no-naive-datetime-now] datetime.now() requires an explicit timezone (e.g. timezone.utc)
+  House rule: Never use timezone-naive datetime.now().
+  Remediation: Pass an explicit timezone such as timezone.utc, and replace utcnow() with now(timezone.utc).
+
+tests/fixtures/violating/project.py:9:5: error [no-silent-exception-swallow] Never swallow exceptions silently (no bare except, no except: pass)
+  House rule: Never swallow exceptions silently.
+  Remediation: Catch a specific exception and log, handle, or re-raise it with useful context.
+  Engine limitation: This rule recognizes the bundled syntactic swallow forms and does not perform control-flow analysis.
+
+tests/fixtures/violating/project.py:10:16: warning [use-pathlib-not-os-path] Use pathlib instead of os.path
+  House rule: Prefer pathlib to os.path.
+  Remediation: Import pathlib.Path and use Path operations instead of os.path imports or calls.
+  Engine limitation: ast-grep 0.45.x has no alias/name resolution: aliased calls such as 'import os.path as ospath; ospath.basename(...)' and imported names such as 'from os.path import join; join(...)' are not resolved at call sites (their imports are still reported).
+
+tests/fixtures/violating/project.py:11:5: error [no-silent-exception-swallow] Never swallow exceptions silently (no bare except, no except: pass)
+  House rule: Never swallow exceptions silently.
+  Remediation: Catch a specific exception and log, handle, or re-raise it with useful context.
+  Engine limitation: This rule recognizes the bundled syntactic swallow forms and does not perform control-flow analysis.
+
+Rubric: 8 violations.

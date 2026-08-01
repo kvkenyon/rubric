@@ -1,0 +1,9 @@
+id: no-em-dash-comment
+valid:
+  - |
+    # plain dash - comment
+    x = 1
+invalid:
+  - |
+    # comment with em dash — banned
+    x = 1

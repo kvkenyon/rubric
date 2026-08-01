@@ -1,0 +1,19 @@
+id: no-em-dash-docstring
+snapshots:
+  ? |
+    def f():
+        """Docstring with em dash — banned."""
+        return 1
+  : fixed: |
+      def f():
+          """Docstring with em dash - banned."""
+          return 1
+    labels:
+    - source: '"""Docstring with em dash — banned."""'
+      style: primary
+      start: 13
+      end: 53
+    - source: '"""Docstring with em dash — banned."""'
+      style: secondary
+      start: 13
+      end: 53

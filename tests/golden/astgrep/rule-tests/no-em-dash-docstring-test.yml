@@ -1,0 +1,11 @@
+id: no-em-dash-docstring
+valid:
+  - |
+    def f():
+        """Docstring with plain dash - ok."""
+        return 1
+invalid:
+  - |
+    def f():
+        """Docstring with em dash — banned."""
+        return 1

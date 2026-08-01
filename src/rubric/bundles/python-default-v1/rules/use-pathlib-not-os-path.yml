@@ -1,0 +1,16 @@
+id: use-pathlib-not-os-path
+language: Python
+severity: warning
+message: "Use pathlib instead of os.path"
+rule:
+  any:
+    # direct attribute use: os.path.join(...), os.path.exists(...)
+    - pattern: os.path.$F($$$ARGS)
+    # import os.path / import os.path as X
+    - all:
+        - kind: import_statement
+        - regex: "^import os\\.path"
+    # from os import path / from os.path import join
+    - all:
+        - kind: import_from_statement
+        - regex: "^from os(\\.path)? import"

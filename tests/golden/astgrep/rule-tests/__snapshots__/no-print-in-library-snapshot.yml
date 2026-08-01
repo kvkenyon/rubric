@@ -1,0 +1,18 @@
+id: no-print-in-library
+snapshots:
+  ? |
+    def load_config(path):
+        print(f"loading {path}")
+  : labels:
+    - source: print(f"loading {path}")
+      style: primary
+      start: 27
+      end: 51
+  ? |
+    def notify(user):
+        print("notifying", user)
+  : labels:
+    - source: print("notifying", user)
+      style: primary
+      start: 22
+      end: 46
