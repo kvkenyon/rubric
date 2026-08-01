@@ -1,0 +1,15 @@
+id: no-print-in-library
+language: Python
+severity: warning
+message: "Use logging instead of print() in library code"
+rule:
+  all:
+    - pattern: print($$$ARGS)
+    - not:
+        inside:
+          stopBy: end
+          all:
+            - kind: if_statement
+            - has:
+                field: condition
+                pattern: __name__ == "__main__"

@@ -1,0 +1,38 @@
+id: use-pathlib-not-os-path
+snapshots:
+  ? |
+    from os.path import join
+    def f(a, b):
+        return join(a, b)
+  : labels:
+    - source: from os.path import join
+      style: primary
+      start: 0
+      end: 24
+  ? |
+    import os
+    def f(a, b):
+        return os.path.join(a, b)
+  : labels:
+    - source: os.path.join(a, b)
+      style: primary
+      start: 34
+      end: 52
+  ? |
+    import os.path
+    def f(p):
+        return os.path.exists(p)
+  : labels:
+    - source: import os.path
+      style: primary
+      start: 0
+      end: 14
+  ? |
+    import os.path as ospath
+    def f(p):
+        return ospath.basename(p)
+  : labels:
+    - source: import os.path as ospath
+      style: primary
+      start: 0
+      end: 24

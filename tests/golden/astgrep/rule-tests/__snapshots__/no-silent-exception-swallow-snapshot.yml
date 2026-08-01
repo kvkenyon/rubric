@@ -1,0 +1,77 @@
+id: no-silent-exception-swallow
+snapshots:
+  ? |
+    def f():
+        try:
+            g()
+        except (KeyError, IndexError):
+            pass
+  : labels:
+    - source: |-
+        try:
+                g()
+            except (KeyError, IndexError):
+                pass
+      style: primary
+      start: 13
+      end: 77
+  ? |
+    def f():
+        try:
+            g()
+        except Exception:
+            ...
+  : labels:
+    - source: |-
+        try:
+                g()
+            except Exception:
+                ...
+      style: primary
+      start: 13
+      end: 63
+  ? |
+    def f():
+        try:
+            g()
+        except OSError:
+            # TODO: handle later
+            pass
+  : labels:
+    - source: |-
+        except OSError:
+                # TODO: handle later
+                pass
+      style: primary
+      start: 34
+      end: 91
+  ? |
+    def f():
+        try:
+            g()
+        except ValueError:
+            pass
+  : labels:
+    - source: |-
+        try:
+                g()
+            except ValueError:
+                pass
+      style: primary
+      start: 13
+      end: 65
+  ? |
+    def f():
+        try:
+            g()
+        except:
+            return None
+  : labels:
+    - source: |-
+        try:
+                g()
+            except:
+                return None
+      style: primary
+      start: 13
+      end: 61

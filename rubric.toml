@@ -1,0 +1,6 @@
+schema_version = 1
+bundle = "python-default@1"
+
+# Empty include means all bundled rules. Exclude removes rules after inclusion.
+include = []
+exclude = []

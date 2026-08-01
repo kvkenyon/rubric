@@ -1,0 +1,27 @@
+id: no-naive-datetime-now
+valid:
+  - |
+    from datetime import datetime, timezone
+    def f():
+        return datetime.now(timezone.utc)
+  - |
+    from datetime import datetime, timezone
+    def f():
+        return datetime.now(tz=timezone.utc)
+  - |
+    import datetime
+    def f():
+        return datetime.datetime.now(datetime.timezone.utc)
+invalid:
+  - |
+    import datetime
+    def f():
+        return datetime.datetime.now()
+  - |
+    from datetime import datetime
+    def f():
+        return datetime.now()
+  - |
+    from datetime import datetime
+    def f():
+        return datetime.utcnow()

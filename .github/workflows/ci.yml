@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned ast-grep
+        run: npm install --global @ast-grep/cli@0.45.0
+      - name: Verify engine
+        run: uv run rubric doctor
+      - name: Test
+        run: uv run pytest
+      - name: Build wheel and sdist
+        run: uv build

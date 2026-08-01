@@ -1,0 +1,49 @@
+schema_version = 1
+bundle = "python-default@1"
+
+[[rules]]
+id = "no-em-dash-comment"
+severity = "warning"
+message = "Never use the em dash character (U+2014) in comments; use a plain dash"
+house_rule = "Never use the em dash character (U+2014) in prose or comments."
+remediation = "Replace the em dash with a plain hyphen or rewrite the sentence."
+engine_limitation = "This syntax rule scans Python comments only; prose in other file types is outside this bundle."
+
+[[rules]]
+id = "no-em-dash-docstring"
+severity = "warning"
+message = "Never use the em dash character (U+2014) in docstrings; use a plain dash"
+house_rule = "Never use the em dash character (U+2014) in prose or comments."
+remediation = "Replace the em dash with a plain hyphen or rewrite the docstring."
+engine_limitation = "Only string expression statements are treated as docstrings; other prose is outside this rule."
+
+[[rules]]
+id = "no-naive-datetime-now"
+severity = "warning"
+message = "datetime.now() requires an explicit timezone (e.g. timezone.utc)"
+house_rule = "Never use timezone-naive datetime.now()."
+remediation = "Pass an explicit timezone such as timezone.utc, and replace utcnow() with now(timezone.utc)."
+
+[[rules]]
+id = "no-print-in-library"
+severity = "warning"
+message = "Use logging instead of print() in library code"
+house_rule = "Do not use print() in library code."
+remediation = "Use a module logger; keep direct terminal output inside an __main__ entry-point guard."
+engine_limitation = "The __main__ exception is syntactic and does not infer library/application module boundaries."
+
+[[rules]]
+id = "no-silent-exception-swallow"
+severity = "error"
+message = "Never swallow exceptions silently (no bare except, no except: pass)"
+house_rule = "Never swallow exceptions silently."
+remediation = "Catch a specific exception and log, handle, or re-raise it with useful context."
+engine_limitation = "This rule recognizes the bundled syntactic swallow forms and does not perform control-flow analysis."
+
+[[rules]]
+id = "use-pathlib-not-os-path"
+severity = "warning"
+message = "Use pathlib instead of os.path"
+house_rule = "Prefer pathlib to os.path."
+remediation = "Import pathlib.Path and use Path operations instead of os.path imports or calls."
+engine_limitation = "ast-grep 0.45.x has no alias/name resolution: aliased calls such as 'import os.path as ospath; ospath.basename(...)' and imported names such as 'from os.path import join; join(...)' are not resolved at call sites (their imports are still reported)."

@@ -1,0 +1,33 @@
+id: no-silent-exception-swallow
+language: Python
+severity: error
+message: "Never swallow exceptions silently (no bare except, no except: pass)"
+rule:
+  any:
+    # bare except
+    - pattern: |
+        try:
+            $$$A
+        except:
+            $$$B
+    # except X: pass / except X: ...
+    - pattern: |
+        try:
+            $$$A
+        except $E:
+            pass
+    - pattern: |
+        try:
+            $$$A
+        except $E:
+            ...
+    # except (X, Y): pass
+    - pattern: |
+        try:
+            $$$A
+        except ($$$ES):
+            pass
+    # comment between except and pass (pattern matching is comment-sensitive)
+    - all:
+        - kind: except_clause
+        - regex: "(?s)except\\s+[^:\\n]+:\\s*(#[^\\n]*\\n\\s*)?pass\\s*$"

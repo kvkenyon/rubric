@@ -1,0 +1,31 @@
+id: use-pathlib-not-os-path
+valid:
+  - |
+    from pathlib import Path
+    def f(p):
+        return Path(p).exists()
+  - |
+    import os
+    def f():
+        return os.getcwd()
+  - |
+    import os
+    def f():
+        return os.environ.get("HOME")
+invalid:
+  - |
+    import os.path
+    def f(p):
+        return os.path.exists(p)
+  - |
+    import os
+    def f(a, b):
+        return os.path.join(a, b)
+  - |
+    import os.path as ospath
+    def f(p):
+        return ospath.basename(p)
+  - |
+    from os.path import join
+    def f(a, b):
+        return join(a, b)

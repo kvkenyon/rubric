@@ -1,0 +1,29 @@
+id: no-naive-datetime-now
+snapshots:
+  ? |
+    from datetime import datetime
+    def f():
+        return datetime.now()
+  : labels:
+    - source: datetime.now()
+      style: primary
+      start: 50
+      end: 64
+  ? |
+    from datetime import datetime
+    def f():
+        return datetime.utcnow()
+  : labels:
+    - source: datetime.utcnow()
+      style: primary
+      start: 50
+      end: 67
+  ? |
+    import datetime
+    def f():
+        return datetime.datetime.now()
+  : labels:
+    - source: datetime.datetime.now()
+      style: primary
+      start: 36
+      end: 59

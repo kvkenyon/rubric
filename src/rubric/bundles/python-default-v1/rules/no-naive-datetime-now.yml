@@ -1,0 +1,10 @@
+id: no-naive-datetime-now
+language: Python
+severity: warning
+message: "datetime.now() requires an explicit timezone (e.g. timezone.utc)"
+rule:
+  any:
+    - pattern: datetime.now()
+    - pattern: datetime.datetime.now()
+    - pattern: datetime.utcnow()
+    - pattern: datetime.datetime.utcnow()

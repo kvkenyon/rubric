@@ -1,0 +1,4 @@
+ruleDirs:
+  - ../../../src/rubric/bundles/python-default-v1/rules
+testConfigs:
+  - testDir: rule-tests
