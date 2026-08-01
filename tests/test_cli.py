@@ -132,3 +132,21 @@ def test_engine_runtime_error_exit_two(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert exit_code == 2
     assert stdout == ""
     assert stderr == "rubric: error: engine scan failed\n"
+
+
+def test_check_staged_selects_git_paths_and_rejects_path_mix(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "rubric.toml").write_text("schema_version = 1\n", encoding="utf-8")
+    source = tmp_path / "staged.py"
+    source.write_text("pass\n", encoding="utf-8")
+    engine = StubEngine(EngineStatus(EngineStatusKind.USABLE, "ast-grep", "0.45.0", "usable"))
+    monkeypatch.setattr(rubric.cli, "_engine", lambda: engine)
+    monkeypatch.setattr(rubric.cli, "select_staged_files", lambda root: (Path("staged.py"),))
+    monkeypatch.chdir(tmp_path)
+    exit_code, stdout, stderr = invoke(["check", "--staged"])
+    assert (exit_code, stdout, stderr) == (0, "Rubric: no violations.\n", "")
+
+    exit_code, _, stderr = invoke(["check", "--staged", "staged.py"])
+    assert exit_code == 2
+    assert "cannot be combined" in stderr

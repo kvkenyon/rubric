@@ -48,6 +48,9 @@ def run_check(
                 house_rule=rule.house_rule,
                 remediation=rule.remediation,
                 engine_limitation=rule.engine_limitation,
+                source_file=rule.source_file,
+                source_line=rule.source_line,
+                source_section=rule.source_section,
             )
         )
     return sorted(findings, key=Finding.sort_key)

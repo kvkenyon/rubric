@@ -36,3 +36,8 @@ remediation = "fix"
     )
     with pytest.raises(RegistryError, match="engine configuration not found"):
         load_bundle("python-default@1", tmp_path)
+
+
+def test_configured_local_registry_must_exist(tmp_path: Path) -> None:
+    with pytest.raises(RegistryError, match="local rules directory not found"):
+        load_bundle("python-default@1", local_rules_dir=tmp_path / "missing")

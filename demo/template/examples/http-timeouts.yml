@@ -1,0 +1,23 @@
+positive:
+  - name: GET with a timeout
+    code: |
+      requests.get(url, timeout=5)
+  - name: POST with a timeout
+    code: |
+      requests.post(url, json=payload, timeout=10)
+  - name: unrelated HTTP library
+    code: |
+      urllib.request.urlopen(url)
+negative:
+  - name: GET without a timeout
+    code: |
+      requests.get(url)
+  - name: POST without a timeout
+    code: |
+      requests.post(url, json=payload)
+  - name: other keyword arguments but no timeout
+    code: |
+      requests.get(url, headers=headers)
+severity: error
+remediation: Pass an explicit timeout= value to every direct requests.get or requests.post call.
+context: This first Python rule covers direct requests.get and requests.post calls; aliases and Session methods need a semantic engine.
