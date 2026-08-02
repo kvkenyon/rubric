@@ -23,6 +23,9 @@ class RuleMetadata:
     house_rule: str
     remediation: str
     engine_limitation: str | None = None
+    source_file: str | None = None
+    source_line: int | None = None
+    source_section: str | None = None
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,7 @@ class RuleBundle:
     root: Path
     engine_config: Path
     rules: tuple[RuleMetadata, ...]
+    extra_rule_dirs: tuple[Path, ...] = ()
 
     def by_id(self) -> dict[str, RuleMetadata]:
         return {rule.rule_id: rule for rule in self.rules}
@@ -43,6 +47,39 @@ class RubricConfig:
     bundle: str
     include: tuple[str, ...]
     exclude: tuple[str, ...]
+    local_rules: Path | None = None
+    provider: "ProviderConfig | None" = None
+
+
+@dataclass(frozen=True)
+class ProviderConfig:
+    argv: tuple[str, ...]
+    timeout_seconds: float
+    name: str
+
+
+@dataclass(frozen=True)
+class RuleExample:
+    name: str
+    code: str
+
+
+@dataclass(frozen=True)
+class RuleTestRequest:
+    rule_id: str
+    rule_document: dict[str, Any]
+    positive: tuple[RuleExample, ...]
+    negative: tuple[RuleExample, ...]
+
+
+@dataclass(frozen=True)
+class RuleTestResult:
+    passed: bool
+    passed_examples: int
+    total_examples: int
+    diagnostics: tuple[str, ...]
+    engine: str
+    engine_version: str
 
 
 @dataclass(frozen=True)
@@ -66,12 +103,15 @@ class Finding:
     house_rule: str
     remediation: str
     engine_limitation: str | None
+    source_file: str | None = None
+    source_line: int | None = None
+    source_section: str | None = None
 
     def sort_key(self) -> tuple[str, int, int, str, str]:
         return (self.file, self.line, self.column, self.rule_id, self.message)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        document: dict[str, Any] = {
             "rule_id": self.rule_id,
             "severity": self.severity.value,
             "file": self.file,
@@ -82,3 +122,10 @@ class Finding:
             "remediation": self.remediation,
             "engine_limitation": self.engine_limitation,
         }
+        if self.source_file is not None:
+            document["source"] = {
+                "file": self.source_file,
+                "line": self.source_line,
+                "section": self.source_section,
+            }
+        return document

@@ -19,3 +19,15 @@ class EngineError(RubricError):
 
 class EngineNotFoundError(EngineError):
     """The configured analysis-engine executable does not exist."""
+
+
+class ProviderError(RubricError):
+    """A rule-authoring provider failed its bounded JSON contract."""
+
+
+class WorkspaceError(RubricError):
+    """The local .rubric workspace is absent or invalid."""
+
+
+class AuthoringError(RubricError):
+    """A candidate could not pass the bounded compile/test loop."""

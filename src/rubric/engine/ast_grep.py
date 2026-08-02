@@ -6,13 +6,16 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from rubric.engine.protocol import EngineStatus, EngineStatusKind
 from rubric.errors import EngineError, EngineNotFoundError
-from rubric.models import EngineMatch, RuleBundle, Severity
+from rubric.models import EngineMatch, RuleBundle, RuleTestRequest, RuleTestResult, Severity
 
 SUPPORTED_MAJOR = 0
 SUPPORTED_MINOR = 45
@@ -98,7 +101,7 @@ class AstGrepEngine:
                 EngineStatusKind.UNSUPPORTED,
                 self.name,
                 rendered,
-                f"ast-grep {rendered} is unsupported; Rubric 0.1 supports 0.45.x",
+                f"ast-grep {rendered} is unsupported; Rubric 0.2 supports 0.45.x",
             )
         return EngineStatus(
             EngineStatusKind.USABLE,
@@ -116,10 +119,25 @@ class AstGrepEngine:
         status = self.doctor()
         if status.kind is not EngineStatusKind.USABLE:
             raise EngineError(status.message)
+        if not enabled_rule_ids:
+            return []
+        temporary: tempfile.TemporaryDirectory[str] | None = None
+        engine_config = bundle.engine_config
+        if bundle.extra_rule_dirs:
+            temporary = tempfile.TemporaryDirectory(prefix="rubric-scan-")
+            engine_config = Path(temporary.name) / "sgconfig.yml"
+            rule_dirs = [bundle.root / "rules", *bundle.extra_rule_dirs]
+            engine_config.write_text(
+                yaml.safe_dump(
+                    {"ruleDirs": [str(path.resolve()) for path in rule_dirs]},
+                    sort_keys=False,
+                ),
+                encoding="utf-8",
+            )
         arguments = [
             "scan",
             "--config",
-            str(bundle.engine_config),
+            str(engine_config),
             "--json=compact",
             "--color",
             "never",
@@ -128,16 +146,21 @@ class AstGrepEngine:
         ]
         all_ids = frozenset(rule.rule_id for rule in bundle.rules)
         if enabled_rule_ids != all_ids:
-            if not enabled_rule_ids:
-                return []
             escaped = "|".join(re.escape(rule_id) for rule_id in sorted(enabled_rule_ids))
             arguments.extend(["--filter", f"^(?:{escaped})$"])
         arguments.extend(str(path) for path in paths)
-        process = self._run(arguments)
+        try:
+            process = self._run(arguments)
+        finally:
+            if temporary is not None:
+                temporary.cleanup()
         # ast-grep exits 1 when a successful scan contains error-severity
         # diagnostics. Other nonzero statuses are engine/runtime failures.
         if process.returncode not in (0, 1):
             detail = process.stderr.strip() or process.stdout.strip() or f"exit {process.returncode}"
+            if temporary is not None:
+                for rendered_root in {temporary.name, str(Path(temporary.name).resolve())}:
+                    detail = detail.replace(rendered_root, "<local-registry>")
             raise EngineError(f"ast-grep scan failed: {detail}")
         try:
             payload = json.loads(process.stdout)
@@ -146,6 +169,94 @@ class AstGrepEngine:
         if not isinstance(payload, list):
             raise EngineError("ast-grep returned invalid JSON: expected an array")
         return [self._normalize_match(item) for item in payload]
+
+    def test_rule(self, request: RuleTestRequest) -> RuleTestResult:
+        status = self.doctor()
+        if status.kind is not EngineStatusKind.USABLE or status.version is None:
+            raise EngineError(status.message)
+        with tempfile.TemporaryDirectory(prefix="rubric-author-") as directory:
+            root = Path(directory)
+            rules = root / "rules"
+            tests = root / "rule-tests"
+            rules.mkdir()
+            tests.mkdir()
+            (rules / f"{request.rule_id}.yml").write_text(
+                yaml.safe_dump(request.rule_document, sort_keys=False, allow_unicode=True),
+                encoding="utf-8",
+            )
+            (tests / f"{request.rule_id}-test.yml").write_text(
+                yaml.safe_dump(
+                    {
+                        "id": request.rule_id,
+                        "valid": [example.code for example in request.positive],
+                        "invalid": [example.code for example in request.negative],
+                    },
+                    sort_keys=False,
+                    allow_unicode=True,
+                ),
+                encoding="utf-8",
+            )
+            config = root / "sgconfig.yml"
+            config.write_text(
+                yaml.safe_dump(
+                    {
+                        "ruleDirs": ["rules"],
+                        "testConfigs": [{"testDir": "rule-tests"}],
+                    },
+                    sort_keys=False,
+                ),
+                encoding="utf-8",
+            )
+            process = self._run(
+                [
+                    "test",
+                    "--config",
+                    str(config),
+                    "--skip-snapshot-tests",
+                    "--color",
+                    "never",
+                ]
+            )
+            diagnostics = self._test_diagnostics(process, root)
+        total = len(request.positive) + len(request.negative)
+        passed = process.returncode == 0
+        passed_examples = total if passed else self._passed_example_count(diagnostics, total)
+        return RuleTestResult(
+            passed=passed,
+            passed_examples=passed_examples,
+            total_examples=total,
+            diagnostics=diagnostics,
+            engine=self.name,
+            engine_version=status.version,
+        )
+
+    @staticmethod
+    def _test_diagnostics(process: subprocess.CompletedProcess[str], root: Path) -> tuple[str, ...]:
+        combined = "\n".join(part.strip() for part in (process.stdout, process.stderr) if part.strip())
+        for rendered_root in {str(root), str(root.resolve())}:
+            combined = combined.replace(rendered_root, "<candidate>")
+        lines = [line.rstrip() for line in combined.splitlines() if line.strip()]
+        if not lines and process.returncode != 0:
+            lines = [f"ast-grep test exited with status {process.returncode}"]
+        rendered: list[str] = []
+        size = 0
+        for line in lines[:80]:
+            remaining = 12_000 - size
+            if remaining <= 0:
+                break
+            clipped = line[:remaining]
+            rendered.append(clipped)
+            size += len(clipped)
+        return tuple(rendered)
+
+    @staticmethod
+    def _passed_example_count(diagnostics: tuple[str, ...], total: int) -> int:
+        count = 0
+        for line in diagnostics:
+            match = re.match(r"^(?:PASS|FAIL)\s+\S+\s+([.A-Z]+)\s*$", line)
+            if match is not None:
+                count += match.group(1).count(".")
+        return min(count, total)
 
     @staticmethod
     def _normalize_match(item: Any) -> EngineMatch:

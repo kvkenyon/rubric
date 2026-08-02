@@ -38,6 +38,13 @@ def render_text(findings: Sequence[Finding]) -> str:
         ]
         if finding.engine_limitation is not None:
             lines.append(f"  Engine limitation: {finding.engine_limitation}")
+        if finding.source_file is not None:
+            location = finding.source_file
+            if finding.source_line is not None:
+                location += f":{finding.source_line}"
+            if finding.source_section:
+                location += f" ({finding.source_section})"
+            lines.append(f"  Source: {location}")
         blocks.append("\n".join(lines))
     noun = "violation" if len(findings) == 1 else "violations"
     return "\n\n".join(blocks) + f"\n\nRubric: {len(findings)} {noun}.\n"

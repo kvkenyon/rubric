@@ -28,7 +28,7 @@ def test_loads_complete_contract(tmp_path: Path) -> None:
     ("text", "message"),
     [
         ("schema_version = ", "malformed configuration"),
-        ("schema_version = 2\n", "unsupported configuration schema_version"),
+        ("schema_version = 3\n", "unsupported configuration schema_version"),
         ("schema_version = 1\nsurprise = true\n", "unknown configuration key"),
         ("schema_version = 1\ninclude = [1]\n", "array of rule ID strings"),
         ("schema_version = 1\ninclude = [\"a\", \"a\"]\n", "duplicate rule IDs"),
@@ -46,3 +46,22 @@ def test_rejects_malformed_contract(tmp_path: Path, text: str, message: str) -> 
 def test_missing_config_is_useful(tmp_path: Path) -> None:
     with pytest.raises(ConfigurationError, match="configuration file not found"):
         load_config(tmp_path / "missing.toml")
+
+
+def test_loads_v2_local_registry_and_command_provider(tmp_path: Path) -> None:
+    config = load_config(
+        write_config(
+            tmp_path / "config.toml",
+            """schema_version = 2
+local_rules = "rules"
+[provider]
+name = "local-agent"
+argv = ["agent", "--json"]
+timeout_seconds = 12
+""",
+        )
+    )
+    assert config.local_rules == (tmp_path / "rules").resolve()
+    assert config.provider is not None
+    assert config.provider.argv == ("agent", "--json")
+    assert config.provider.timeout_seconds == 12

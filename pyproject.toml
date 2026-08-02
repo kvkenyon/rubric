@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rubric"
-version = "0.1.0"
-description = "Deterministic offline enforcement for repository house rules"
+version = "0.2.0"
+description = "Turn repository house rules into tested, reviewable static analysis"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -19,7 +19,10 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+  "markdown-it-py>=3.0,<5",
+  "PyYAML>=6.0.2,<7",
+]
 
 [project.scripts]
 rubric = "rubric.cli:main"
@@ -36,6 +39,9 @@ packages = ["src/rubric"]
 include = [
   "/src",
   "/tests",
+  "/demo",
+  "/DEMO.md",
+  "/docs",
   "/README.md",
   "/LICENSE",
   "/pyproject.toml",

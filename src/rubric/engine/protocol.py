@@ -7,7 +7,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Protocol, Sequence
 
-from rubric.models import EngineMatch, RuleBundle
+from rubric.models import EngineMatch, RuleBundle, RuleTestRequest, RuleTestResult
 
 
 class EngineStatusKind(str, Enum):
@@ -36,3 +36,6 @@ class Engine(Protocol):
         enabled_rule_ids: frozenset[str],
     ) -> list[EngineMatch]:
         """Return normalized, engine-neutral matches."""
+
+    def test_rule(self, request: RuleTestRequest) -> RuleTestResult:
+        """Compile and test one proposed rule with declared examples."""
